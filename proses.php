@@ -12,6 +12,7 @@ if ($conn->connect_error) {
 $conn->set_charset("utf8mb4");
 
 $mesej_berjaya = "";
+$result = null;
 
 // 1. PROSES SIMPAN DATA JIKA BORANG DIHANTAR (POST)
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -112,6 +113,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $jenis = 'session';
     }
 }
+
+// 5. AMBIL DATA MYSQL JIKA PAPARAN MYSQL DIPILIH
+if ($jenis == 'mysql') {
+
+    $result = $conn->query(
+        "SELECT * FROM permohonan_volleyball ORDER BY id DESC"
+    );
+
+}
+
+// Tutup sambungan database
+$conn->close();
+
 ?>
 
 <!DOCTYPE html>
@@ -157,7 +171,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             <?php if ($mesej_berjaya): ?>
 
                 <div class="alert alert-success">
-                    <?= htmlspecialchars($mesej_berjaya) ?>
+                    <?= htmlspecialchars($mesej_berjaya, ENT_QUOTES, 'UTF-8') ?>
                 </div>
 
             <?php endif; ?>
@@ -185,22 +199,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                         <li class="list-group-item">
                             <strong>Nama Pemain:</strong>
-                            <?= htmlspecialchars($_SESSION['data_vb']['nama']) ?>
+                            <?= htmlspecialchars($_SESSION['data_vb']['nama'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>No. Matrik:</strong>
-                            <?= htmlspecialchars($_SESSION['data_vb']['no_matrik']) ?>
+                            <?= htmlspecialchars($_SESSION['data_vb']['no_matrik'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>Posisi:</strong>
-                            <?= htmlspecialchars($_SESSION['data_vb']['posisi']) ?>
+                            <?= htmlspecialchars($_SESSION['data_vb']['posisi'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>No. Telefon:</strong>
-                            <?= htmlspecialchars($_SESSION['data_vb']['no_tel']) ?>
+                            <?= htmlspecialchars($_SESSION['data_vb']['no_tel'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                     </ul>
@@ -227,22 +241,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                         <li class="list-group-item">
                             <strong>Nama Pemain:</strong>
-                            <?= htmlspecialchars($_COOKIE['vb_nama']) ?>
+                            <?= htmlspecialchars($_COOKIE['vb_nama'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>No. Matrik:</strong>
-                            <?= htmlspecialchars($_COOKIE['vb_matrik']) ?>
+                            <?= htmlspecialchars($_COOKIE['vb_matrik'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>Posisi:</strong>
-                            <?= htmlspecialchars($_COOKIE['vb_posisi']) ?>
+                            <?= htmlspecialchars($_COOKIE['vb_posisi'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                         <li class="list-group-item">
                             <strong>No. Telefon:</strong>
-                            <?= htmlspecialchars($_COOKIE['vb_tel']) ?>
+                            <?= htmlspecialchars($_COOKIE['vb_tel'], ENT_QUOTES, 'UTF-8') ?>
                         </li>
 
                     </ul>
@@ -262,12 +276,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <p class="text-muted small">
                     <em>MySQL: Data kekal disimpan dalam pangkalan data.</em>
                 </p>
-
-                <?php
-                $result = $conn->query(
-                    "SELECT * FROM permohonan_volleyball ORDER BY id DESC"
-                );
-                ?>
 
                 <?php if ($result && $result->num_rows > 0): ?>
 
@@ -290,13 +298,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                                 <tr>
 
-                                    <td><?= htmlspecialchars($row['nama']) ?></td>
+                                    <td><?= htmlspecialchars($row['nama'], ENT_QUOTES, 'UTF-8') ?></td>
 
-                                    <td><?= htmlspecialchars($row['no_matrik']) ?></td>
+                                    <td><?= htmlspecialchars($row['no_matrik'], ENT_QUOTES, 'UTF-8') ?></td>
 
-                                    <td><?= htmlspecialchars($row['posisi']) ?></td>
+                                    <td><?= htmlspecialchars($row['posisi'], ENT_QUOTES, 'UTF-8') ?></td>
 
-                                    <td><?= htmlspecialchars($row['no_tel']) ?></td>
+                                    <td><?= htmlspecialchars($row['no_tel'], ENT_QUOTES, 'UTF-8') ?></td>
 
                                 </tr>
 
@@ -324,7 +332,3 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 </body>
 </html>
-
-<?php
-$conn->close();
-?>
