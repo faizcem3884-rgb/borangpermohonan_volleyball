@@ -49,10 +49,10 @@ if ($show == "cookies") {
 if ($show == "mysql") {
 
     $conn = new mysqli(
-        "localhost",
-        "root",
-        "",
-        "borangpermohonan_volleyball"
+    "localhost",
+    "root",
+    "",
+    "borangpermohonan_volleyball"
     );
 
     if (!$conn->connect_error) {
