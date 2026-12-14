@@ -92,7 +92,7 @@ if (isset($_POST['submit'])) {
             $_SESSION['data_vb'] = $data;
 
             // COOKIES (1 HOUR)
-            $cookie_time = time() + 3600;
+            $cookie_time = time() + 60;
 
             setcookie("vb_nama", $nama, $cookie_time, "/");
             setcookie("vb_no_matrik", $no_matrik, $cookie_time, "/");
