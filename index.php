@@ -2,7 +2,6 @@
 
 session_start();
 
-// Handle MySQL errors manually (PHP 8.1+ throws exceptions by default)
 mysqli_report(MYSQLI_REPORT_OFF);
 
 $error = array();
@@ -16,7 +15,6 @@ $data = array(
 
 $show = isset($_GET['show']) ? $_GET['show'] : "";
 
-// SESSION
 if ($show == "session") {
 
     if (isset($_SESSION['data_vb'])) {
@@ -25,7 +23,6 @@ if ($show == "session") {
 
 }
 
-// COOKIES
 if ($show == "cookies") {
 
     $cookie_names = array("nama", "no_matrik", "posisi", "no_tel");
@@ -40,7 +37,6 @@ if ($show == "cookies") {
 
 }
 
-// MYSQL
 if ($show == "mysql") {
 
     $conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
@@ -69,13 +65,11 @@ if ($show == "mysql") {
 
 }
 
-// Previous input (after failed validation / failed save)
 if (isset($_SESSION['lama'])) {
     $data = $_SESSION['lama'];
     unset($_SESSION['lama']);
 }
 
-// Error messages from proses.php
 if (isset($_SESSION['error'])) {
     $error = array_merge($error, $_SESSION['error']);
     unset($_SESSION['error']);
