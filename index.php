@@ -1,97 +1,66 @@
 <?php
-
 session_start();
 
-// Default Form Data
-$error = array();
+// Database connection
+$conn = mysqli_connect("localhost", "root", "", "bolatampar_db");
 
-$data = array(
-    "name" => "",
-    "matric_no" => "",
-    "position" => "",
-    "phone" => ""
-);
-
-// Check Selected Button
-$show = isset($_GET['show']) ? $_GET['show'] : "";
-
-// SESSION
-if ($show == "session") {
-
-    if (isset($_SESSION['form_data'])) {
-        $data = $_SESSION['form_data'];
-    }
-
+if (!$conn) {
+    die("Database connection failed: " . mysqli_connect_error());
 }
 
-// COOKIES
-if ($show == "cookies") {
+// Available playing positions
+$senarai_posisi = [
+    'Setter',
+    'Outside Hitter',
+    'Opposite Hitter',
+    'Middle Blocker',
+    'Libero'
+];
 
-    $cookie_names = array(
-        "name",
-        "matric_no",
-        "position",
-        "phone"
-    );
+// Determine data source
+$sumber = $_GET['sumber'] ?? 'session';
 
-    foreach ($cookie_names as $field) {
+$data = [
+    'nama' => '',
+    'posisi' => '',
+    'no_matrik' => '',
+    'no_telefon' => ''
+];
 
-        if (isset($_COOKIE[$field])) {
-            $data[$field] = $_COOKIE[$field];
-        }
+// Get errors and previous input
+$errors = $_SESSION['errors'] ?? [];
 
-    }
+if (!empty($errors) && isset($_SESSION['input_ralat'])) {
 
-}
+    $data = $_SESSION['input_ralat'];
 
-// MYSQL
-if ($show == "mysql") {
+} else {
 
-    $conn = new mysqli(
-        "localhost",
-        "root",
-        "",
-        "volleyball_db"
-    );
+    // Display data based on selected source
+    if ($sumber === 'session' && isset($_SESSION['pendaftaran_bola_tampar'])) {
 
-    if (!$conn->connect_error) {
+        $data = $_SESSION['pendaftaran_bola_tampar'];
 
-        $result = $conn->query(
-            "SELECT name, matric_no, position, phone
-             FROM volleyball_application WHERE id = 1"
+    } elseif ($sumber === 'cookies' && isset($_COOKIE['pendaftaran_bola_tampar'])) {
+
+        $data = json_decode($_COOKIE['pendaftaran_bola_tampar'], true) ?? $data;
+
+    } elseif ($sumber === 'mysql') {
+
+        // Only ONE record exists in the table
+        $res = mysqli_query($conn,
+            "SELECT * FROM pendaftaran_bola_tampar ORDER BY id ASC LIMIT 1"
         );
 
-        if ($result && $result->num_rows > 0) {
-
-            $data = $result->fetch_assoc();
-
+        if ($row = mysqli_fetch_assoc($res)) {
+            $data = $row;
         }
-
-        $conn->close();
-
     }
-
 }
 
-// Previous Input
-if (isset($_SESSION['old_data'])) {
+// Clear errors after reading
+unset($_SESSION['errors'], $_SESSION['input_ralat']);
 
-    $data = $_SESSION['old_data'];
-
-    unset($_SESSION['old_data']);
-
-}
-
-// Error Message
-if (isset($_SESSION['errors'])) {
-
-    $error = $_SESSION['errors'];
-
-    unset($_SESSION['errors']);
-
-}
-
-// Load Interface
+// Load interface
 require 'borang.view.php';
-
 ?>

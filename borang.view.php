@@ -1,194 +1,103 @@
 <!DOCTYPE html>
-<html lang="ms">
-
+<html lang="en">
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Borang Permohonan Volleyball</title>
+    <title>Volleyball Registration Form</title>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-    rel="stylesheet">
-
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 
 <body class="bg-light">
 
 <div class="container mt-5">
 
-    <!-- Three Buttons -->
-    <div class="text-end mb-3">
+    <div class="card shadow">
 
-        <a href="index.php?show=session"
-        class="btn btn-primary btn-sm">
-            Session
-        </a>
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">🏐 Volleyball Team Registration Form</h3>
 
-        <a href="index.php?show=cookies"
-        class="btn btn-success btn-sm">
-            Cookies
-        </a>
-
-        <a href="index.php?show=mysql"
-        class="btn btn-warning btn-sm">
-            MySQL
-        </a>
-
-    </div>
-
-    <div class="row justify-content-center">
-
-        <div class="col-md-8">
-
-            <div class="card shadow">
-
-                <!-- Form Title -->
-                <div class="card-header bg-primary text-white text-center">
-
-                    <h3>Borang Permohonan Volleyball</h3>
-
-                </div>
-
-                <div class="card-body">
-
-                    <form action="proses.php" method="POST">
-
-                        <h5 class="mb-3">
-                            Butiran Pemain
-                        </h5>
-
-                        <!-- Nama Penuh Pemain -->
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                Nama Penuh Pemain
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text"
-                            name="name"
-                            class="form-control"
-                            value="<?php echo htmlspecialchars($data['name']); ?>">
-
-                            <?php if (isset($error['name'])) { ?>
-
-                                <div class="text-danger small">
-                                    <?php echo $error['name']; ?>
-                                </div>
-
-                            <?php } ?>
-
-                        </div>
-
-                        <!-- No Matriks -->
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                No Matriks
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text"
-                            name="matric_no"
-                            class="form-control"
-                            value="<?php echo htmlspecialchars($data['matric_no']); ?>">
-
-                            <?php if (isset($error['matric_no'])) { ?>
-
-                                <div class="text-danger small">
-                                    <?php echo $error['matric_no']; ?>
-                                </div>
-
-                            <?php } ?>
-
-                        </div>
-
-                        <!-- Posisi Pilihan -->
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                Posisi Pilihan
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <select name="position" class="form-select">
-
-                                <option value="">-- Pilih Posisi --</option>
-
-                                <?php
-                                $positions = array(
-                                    "Spiker",
-                                    "Setter",
-                                    "Libero",
-                                    "Blocker Tengah",
-                                    "Opposite"
-                                );
-
-                                foreach ($positions as $pos) {
-                                    $selected = ($data['position'] == $pos) ? "selected" : "";
-                                    echo "<option value=\"" . htmlspecialchars($pos) . "\" $selected>"
-                                        . htmlspecialchars($pos) . "</option>";
-                                }
-                                ?>
-
-                            </select>
-
-                            <?php if (isset($error['position'])) { ?>
-
-                                <div class="text-danger small">
-                                    <?php echo $error['position']; ?>
-                                </div>
-
-                            <?php } ?>
-
-                        </div>
-
-                        <!-- No Telefon -->
-                        <div class="mb-3">
-
-                            <label class="form-label">
-                                No Telefon
-                                <span class="text-danger">*</span>
-                            </label>
-
-                            <input type="text"
-                            name="phone"
-                            class="form-control"
-                            maxlength="11"
-                            placeholder="cth: 0123456789"
-                            value="<?php echo htmlspecialchars($data['phone']); ?>">
-
-                            <?php if (isset($error['phone'])) { ?>
-
-                                <div class="text-danger small">
-                                    <?php echo $error['phone']; ?>
-                                </div>
-
-                            <?php } ?>
-
-                        </div>
-
-                        <!-- Submit Button -->
-                        <div class="text-center">
-
-                            <button type="submit"
-                            name="submit"
-                            class="btn btn-primary">
-                                Submit
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                </div>
-
+            <div>
+                <a href="index.php?sumber=session" class="btn btn-light btn-sm">Session</a>
+                <a href="index.php?sumber=cookies" class="btn btn-success btn-sm">Cookies</a>
+                <a href="index.php?sumber=mysql" class="btn btn-dark btn-sm">MySQL</a>
             </div>
-
         </div>
 
+        <div class="card-body">
+
+            <?php if (isset($_GET['success'])): ?>
+                <div class="alert alert-success">Registration submitted successfully!</div>
+            <?php endif; ?>
+
+            <form action="proses.php" method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">Name <span class="text-danger">*</span></label>
+
+                    <input type="text" name="nama" class="form-control"
+                    value="<?= htmlspecialchars($data['nama'] ?? '') ?>">
+
+                    <small class="text-danger">
+                        <?= htmlspecialchars($errors['nama'] ?? '') ?>
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Playing Position <span class="text-danger">*</span></label>
+
+                    <select name="posisi" class="form-select">
+
+                        <option value="">-- Select Position --</option>
+
+                        <?php foreach ($senarai_posisi as $item): ?>
+
+                            <option value="<?= htmlspecialchars($item) ?>"
+                            <?= ($data['posisi'] ?? '') == $item ? 'selected' : '' ?>>
+
+                                <?= htmlspecialchars($item) ?>
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                    <small class="text-danger">
+                        <?= htmlspecialchars($errors['posisi'] ?? '') ?>
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Matric Number <span class="text-danger">*</span></label>
+
+                    <input type="text" name="no_matrik" class="form-control"
+                    value="<?= htmlspecialchars($data['no_matrik'] ?? '') ?>">
+
+                    <small class="text-danger">
+                        <?= htmlspecialchars($errors['no_matrik'] ?? '') ?>
+                    </small>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+
+                    <input type="tel" name="no_telefon" class="form-control" placeholder="e.g. 012-3456789"
+                    value="<?= htmlspecialchars($data['no_telefon'] ?? '') ?>">
+
+                    <small class="text-danger">
+                        <?= htmlspecialchars($errors['no_telefon'] ?? '') ?>
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Submit Registration
+                </button>
+
+            </form>
+
+        </div>
     </div>
 
 </div>

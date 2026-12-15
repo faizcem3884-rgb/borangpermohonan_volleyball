@@ -1,156 +1,126 @@
 <?php
-
 session_start();
 
-if (isset($_POST['submit'])) {
+// Database connection
+$conn = mysqli_connect("localhost", "root", "", "bolatampar_db");
 
-    // Allowed Positions
-    $positions = array(
-        "Spiker",
-        "Setter",
-        "Libero",
-        "Blocker Tengah",
-        "Opposite"
-    );
+if (!$conn) {
+    die("Database connection failed: " . mysqli_connect_error());
+}
 
-    // Get Form Data
-    $name = trim($_POST['name']);
-    $matric_no = strtoupper(trim($_POST['matric_no']));
-    $position = trim($_POST['position']);
-    $phone = trim($_POST['phone']);
+// Get form information
+$nama = trim($_POST['nama'] ?? '');
+$posisi = $_POST['posisi'] ?? '';
+$no_matrik = trim($_POST['no_matrik'] ?? '');
+$no_telefon = trim($_POST['no_telefon'] ?? '');
 
-    // Store Form Data
-    $data = array(
-        "name" => $name,
-        "matric_no" => $matric_no,
-        "position" => $position,
-        "phone" => $phone
-    );
+// Allowed positions (prevents tampered values)
+$senarai_posisi = ['Setter', 'Outside Hitter', 'Opposite Hitter', 'Middle Blocker', 'Libero'];
 
-    // Validation
-    $error = array();
+// Store information in an array
+$data = [
+    'nama' => $nama,
+    'posisi' => $posisi,
+    'no_matrik' => $no_matrik,
+    'no_telefon' => $no_telefon
+];
 
-    if ($name == "") {
-        $error['name'] = "Sila isi nama penuh pemain.";
-    }
+// Validate form
+$errors = [];
 
-    if ($matric_no == "") {
-        $error['matric_no'] = "Sila isi nombor matriks.";
-    } else if (!ctype_alnum($matric_no)) {
-        $error['matric_no'] =
-        "Nombor matriks hanya boleh mengandungi huruf dan angka.";
-    }
+if ($nama == '') {
+    $errors['nama'] = "Player name is required.";
+}
 
-    if ($position == "") {
-        $error['position'] = "Sila pilih posisi pilihan.";
-    } else if (!in_array($position, $positions)) {
-        $error['position'] = "Posisi pilihan tidak sah.";
-    }
+if ($posisi == '' || !in_array($posisi, $senarai_posisi, true)) {
+    $errors['posisi'] = "Please select a playing position.";
+}
 
-    if ($phone == "") {
-        $error['phone'] = "Sila isi nombor telefon.";
-    } else if (!ctype_digit($phone)) {
-        $error['phone'] =
-        "Nombor telefon mestilah angka semata-mata.";
-    } else if (strlen($phone) < 10 || strlen($phone) > 11) {
-        $error['phone'] =
-        "Nombor telefon mestilah 10 atau 11 digit.";
-    }
+if ($no_matrik == '') {
+    $errors['no_matrik'] = "Matric number is required.";
+}
 
-    // If Validation Failed
-    if (!empty($error)) {
+// Phone: ignore spaces and dashes, expect Malaysian mobile format (e.g. 012-3456789)
+$telefon_bersih = preg_replace('/[\s\-]/', '', $no_telefon);
 
-        $_SESSION['errors'] = $error;
-        $_SESSION['old_data'] = $data;
+if ($no_telefon == '') {
+    $errors['no_telefon'] = "Phone number is required.";
+} elseif (!preg_match('/^01\d{8,9}$/', $telefon_bersih)) {
+    $errors['no_telefon'] = "Enter a valid phone number (e.g. 012-3456789).";
+}
 
-        header("Location: index.php");
-        exit();
+// If validation fails
+if (!empty($errors)) {
 
-    }
-
-    // Connect to MySQL
-    $conn = new mysqli(
-        "localhost",
-        "root",
-        "",
-        "volleyball_db"
-    );
-
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-
-    // Check Existing Data
-    $check = $conn->query(
-        "SELECT id FROM volleyball_application WHERE id = 1"
-    );
-
-    if ($check->num_rows > 0) {
-
-        // UPDATE Existing Data
-        $stmt = $conn->prepare(
-            "UPDATE volleyball_application SET
-            name = ?,
-            matric_no = ?,
-            position = ?,
-            phone = ?
-            WHERE id = 1"
-        );
-
-    } else {
-
-        // INSERT New Data
-        $stmt = $conn->prepare(
-            "INSERT INTO volleyball_application
-            (id, name, matric_no, position, phone)
-            VALUES (1, ?, ?, ?, ?)"
-        );
-
-    }
-
-    // Bind Data
-    $stmt->bind_param(
-        "ssss",
-        $name,
-        $matric_no,
-        $position,
-        $phone
-    );
-
-    // Execute Query
-    if ($stmt->execute()) {
-
-        // SESSION (Until Browser Session Ends)
-        $_SESSION['form_data'] = $data;
-
-        // COOKIES (1 Minute)
-        $cookie_time = time() + 300;
-
-        setcookie("name", $name, $cookie_time, "/");
-        setcookie("matric_no", $matric_no, $cookie_time, "/");
-        setcookie("position", $position, $cookie_time, "/");
-        setcookie("phone", $phone, $cookie_time, "/");
-
-        $stmt->close();
-        $conn->close();
-
-        // Return to index.php
-        header("Location: index.php?show=session");
-        exit();
-
-    } else {
-
-        $stmt->close();
-        $conn->close();
-
-        die("Application failed!");
-    }
-
-} else {
+    $_SESSION['errors'] = $errors;
+    $_SESSION['input_ralat'] = $data;
 
     header("Location: index.php");
     exit();
-
 }
 
+// Save data into Session
+$_SESSION['pendaftaran_bola_tampar'] = $data;
+
+// Save data into Cookies (maximum 5 minutes)
+setcookie(
+    'pendaftaran_bola_tampar',
+    json_encode($data),
+    time() + 300,
+    '/'
+);
+
+// Check whether any record already exists (only ONE record allowed)
+$result = mysqli_query($conn,
+    "SELECT id FROM pendaftaran_bola_tampar ORDER BY id ASC LIMIT 1"
+);
+$row = mysqli_fetch_assoc($result);
+
+if ($row) {
+
+    // UPDATE the single existing record
+    $stmt = mysqli_prepare($conn,
+        "UPDATE pendaftaran_bola_tampar
+        SET nama = ?, posisi = ?, no_matrik = ?, no_telefon = ?
+        WHERE id = ?"
+    );
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "ssssi",
+        $nama,
+        $posisi,
+        $no_matrik,
+        $no_telefon,
+        $row['id']
+    );
+
+} else {
+
+    // No record yet, INSERT the first one
+    $stmt = mysqli_prepare($conn,
+        "INSERT INTO pendaftaran_bola_tampar
+        (nama, posisi, no_matrik, no_telefon)
+        VALUES (?, ?, ?, ?)"
+    );
+
+    mysqli_stmt_bind_param(
+        $stmt,
+        "ssss",
+        $nama,
+        $posisi,
+        $no_matrik,
+        $no_telefon
+    );
+}
+
+// Execute MySQL query
+mysqli_stmt_execute($stmt);
+
+mysqli_stmt_close($stmt);
+mysqli_close($conn);
+
+// Redirect to success page
+header("Location: index.php?sumber=session&success=1");
+exit();
 ?>
