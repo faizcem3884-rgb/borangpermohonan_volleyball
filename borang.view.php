@@ -4,227 +4,106 @@
 <head>
 
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Borang Permohonan Volleyball</title>
 
-    <style>
-
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f4f7;
-            margin: 0;
-            padding: 30px 15px;
-        }
-
-        .container {
-            max-width: 700px;
-            margin: auto;
-        }
-
-        .navigation {
-            text-align: right;
-            margin-bottom: 20px;
-        }
-
-        .navigation a {
-            display: inline-block;
-            padding: 8px 12px;
-            text-decoration: none;
-            color: white;
-            border-radius: 5px;
-            margin-left: 5px;
-            font-size: 13px;
-        }
-
-        .session {
-            background-color: #007bff;
-        }
-
-        .cookies {
-            background-color: #28a745;
-        }
-
-        .mysql {
-            background-color: #ffc107;
-            color: black !important;
-        }
-
-        .card {
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-            overflow: hidden;
-        }
-
-        .card-header {
-            background-color: #007bff;
-            color: white;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .card-header h3 {
-            margin: 0;
-        }
-
-        .card-body {
-            padding: 25px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .required {
-            color: red;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 11px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: #007bff;
-        }
-
-        .error {
-            color: red;
-            font-size: 13px;
-            margin-top: 5px;
-        }
-
-        .btn-submit {
-            background-color: #007bff;
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 15px;
-        }
-
-        .btn-submit:hover {
-            background-color: #0056b3;
-        }
-
-        .text-center {
-            text-align: center;
-        }
-
-    </style>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
 </head>
 
-<body>
+<body class="bg-light py-4">
 
-<div class="container">
+<div class="container" style="max-width: 700px;">
 
-    <!-- Three Buttons -->
-    <div class="navigation">
+    <div class="d-flex justify-content-end gap-2 mb-3">
 
-        <a href="index.php?show=session" class="session">
-            Session
-        </a>
+        <a href="index.php?show=session" class="btn btn-primary btn-sm">Session</a>
 
-        <a href="index.php?show=cookies" class="cookies">
-            Cookies
-        </a>
+        <a href="index.php?show=cookies" class="btn btn-success btn-sm">Cookies</a>
 
-        <a href="index.php?show=mysql" class="mysql">
-            MySQL
-        </a>
+        <a href="index.php?show=mysql" class="btn btn-warning btn-sm">MySQL</a>
 
     </div>
 
-    <div class="card">
+    <div class="card shadow-sm">
 
-        <!-- Form Title -->
-        <div class="card-header">
+        <div class="card-header bg-primary text-white text-center py-3">
 
-            <h3>Borang Permohonan Kelab / Pasukan Volleyball</h3>
+            <h3 class="h4 mb-0">Borang Permohonan Kelab / Pasukan Volleyball</h3>
 
         </div>
 
-        <div class="card-body">
+        <div class="card-body p-4">
+
+            <?php if (isset($error['db'])) { ?>
+
+                <div class="alert alert-danger" role="alert">
+                    <?= htmlspecialchars($error['db'], ENT_QUOTES, 'UTF-8') ?>
+                </div>
+
+            <?php } ?>
 
             <form action="proses.php" method="POST">
 
-                <h4>
-                    Butiran Permohonan Pemain
-                </h4>
+                <h4 class="h5 mb-4">Butiran Permohonan Pemain</h4>
 
-                <!-- Nama Pemain -->
-                <div class="form-group">
+                <div class="mb-3">
 
-                    <label class="form-label">
+                    <label for="nama" class="form-label fw-bold">
                         Nama Penuh Pemain
-                        <span class="required">*</span>
+                        <span class="text-danger">*</span>
                     </label>
 
                     <input type="text"
+                    id="nama"
                     name="nama"
-                    class="form-control"
+                    class="form-control <?= isset($error['nama']) ? 'is-invalid' : '' ?>"
                     value="<?= htmlspecialchars($data['nama'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     required>
 
                     <?php if (isset($error['nama'])) { ?>
-
-                        <div class="error">
+                        <div class="invalid-feedback">
                             <?= htmlspecialchars($error['nama'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
-
                     <?php } ?>
 
                 </div>
 
-                <!-- No. Matrik -->
-                <div class="form-group">
+                <div class="mb-3">
 
-                    <label class="form-label">
+                    <label for="no_matrik" class="form-label fw-bold">
                         No. Matrik
-                        <span class="required">*</span>
+                        <span class="text-danger">*</span>
                     </label>
 
                     <input type="text"
+                    id="no_matrik"
                     name="no_matrik"
-                    class="form-control"
+                    class="form-control <?= isset($error['no_matrik']) ? 'is-invalid' : '' ?>"
                     placeholder="Contoh: 18DDT22F1001"
                     value="<?= htmlspecialchars($data['no_matrik'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     required>
 
                     <?php if (isset($error['no_matrik'])) { ?>
-
-                        <div class="error">
+                        <div class="invalid-feedback">
                             <?= htmlspecialchars($error['no_matrik'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
-
                     <?php } ?>
 
                 </div>
 
-                <!-- Posisi Pilihan -->
-                <div class="form-group">
+                <div class="mb-3">
 
-                    <label class="form-label">
+                    <label for="posisi" class="form-label fw-bold">
                         Posisi Pilihan
-                        <span class="required">*</span>
+                        <span class="text-danger">*</span>
                     </label>
 
-                    <select name="posisi" class="form-control" required>
+                    <select id="posisi"
+                    name="posisi"
+                    class="form-select <?= isset($error['posisi']) ? 'is-invalid' : '' ?>"
+                    required>
 
                         <option value="">-- Sila Pilih Posisi --</option>
 
@@ -256,49 +135,40 @@
                     </select>
 
                     <?php if (isset($error['posisi'])) { ?>
-
-                        <div class="error">
+                        <div class="invalid-feedback">
                             <?= htmlspecialchars($error['posisi'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
-
                     <?php } ?>
 
                 </div>
 
-                <!-- No. Telefon -->
-                <div class="form-group">
+                <div class="mb-4">
 
-                    <label class="form-label">
+                    <label for="no_tel" class="form-label fw-bold">
                         No. Telefon (WhatsApp)
-                        <span class="required">*</span>
+                        <span class="text-danger">*</span>
                     </label>
 
                     <input type="tel"
+                    id="no_tel"
                     name="no_tel"
-                    class="form-control"
+                    class="form-control <?= isset($error['no_tel']) ? 'is-invalid' : '' ?>"
                     placeholder="Contoh: 0123456789"
                     value="<?= htmlspecialchars($data['no_tel'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                     required>
 
                     <?php if (isset($error['no_tel'])) { ?>
-
-                        <div class="error">
+                        <div class="invalid-feedback">
                             <?= htmlspecialchars($error['no_tel'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
-
                     <?php } ?>
 
                 </div>
 
-                <!-- Submit Button -->
                 <div class="text-center">
 
-                    <button type="submit"
-                    name="submit"
-                    class="btn-submit">
-
+                    <button type="submit" name="submit" class="btn btn-primary px-4">
                         Hantar Permohonan
-
                     </button>
 
                 </div>

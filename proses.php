@@ -2,145 +2,142 @@
 
 session_start();
 
-if (isset($_POST['submit'])) {
+mysqli_report(MYSQLI_REPORT_OFF);
 
-    $nama      = trim($_POST['nama'] ?? '');
-    $no_matrik = trim($_POST['no_matrik'] ?? '');
-    $posisi    = trim($_POST['posisi'] ?? '');
-    $no_tel    = trim($_POST['no_tel'] ?? '');
+if (!isset($_POST['submit'])) {
+    header("Location: index.php");
+    exit();
+}
 
-    $data = array(
-        "nama" => $nama,
-        "no_matrik" => $no_matrik,
-        "posisi" => $posisi,
-        "no_tel" => $no_tel
-    );
+$nama      = trim($_POST['nama'] ?? '');
+$no_matrik = trim($_POST['no_matrik'] ?? '');
+$posisi    = trim($_POST['posisi'] ?? '');
+$no_tel    = trim($_POST['no_tel'] ?? '');
 
-    // Validation
-    $error = array();
+$data = array(
+    "nama" => $nama,
+    "no_matrik" => $no_matrik,
+    "posisi" => $posisi,
+    "no_tel" => $no_tel
+);
 
-    $posisi_sah = array(
-        "Setter",
-        "Outside Hitter (Spiker)",
-        "Middle Blocker",
-        "Opposite Hitter",
-        "Libero"
-    );
+$error = array();
 
-    if ($nama == "") {
-        $error['nama'] = "Sila isi nama penuh pemain.";
-    }
+$posisi_sah = array(
+    "Setter",
+    "Outside Hitter (Spiker)",
+    "Middle Blocker",
+    "Opposite Hitter",
+    "Libero"
+);
 
-    if ($no_matrik == "") {
-        $error['no_matrik'] = "Sila isi nombor matrik.";
-    }
+if ($nama == "") {
+    $error['nama'] = "Sila isi nama penuh pemain.";
+}
 
-    if ($posisi == "") {
-        $error['posisi'] = "Sila pilih posisi permainan.";
-    } elseif (!in_array($posisi, $posisi_sah, true)) {
-        $error['posisi'] = "Posisi tidak sah.";
-    }
+if ($no_matrik == "") {
+    $error['no_matrik'] = "Sila isi nombor matrik.";
+}
 
-    if ($no_tel == "") {
-        $error['no_tel'] = "Sila isi nombor telefon.";
-    }
+if ($posisi == "") {
+    $error['posisi'] = "Sila pilih posisi permainan.";
+} elseif (!in_array($posisi, $posisi_sah, true)) {
+    $error['posisi'] = "Posisi tidak sah.";
+}
 
-    if (!empty($error)) {
+if ($no_tel == "") {
+    $error['no_tel'] = "Sila isi nombor telefon.";
+}
 
-        $_SESSION['error'] = $error;
-        $_SESSION['lama'] = $data;
+if (!empty($error)) {
 
-        header("Location: index.php");
-        exit();
-
-    }
-
-    // Connect to MySQL
-    $conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
-
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-
-    $conn->set_charset("utf8mb4");
-
-    // Always INSERT
-    $stmt = $conn->prepare(
-        "INSERT INTO permohonan_volleyball
-        (nama, no_matrik, posisi, no_tel)
-        VALUES (?, ?, ?, ?)"
-    );
-
-    if (!$stmt) {
-
-        $error_message = "SQL Error: " . $conn->error;
-
-    } else {
-
-        $stmt->bind_param("ssss", $nama, $no_matrik, $posisi, $no_tel);
-
-        if ($stmt->execute()) {
-
-            // SESSION (until session ends)
-            $_SESSION['data_vb'] = $data;
-
-            // COOKIES (1 HOUR)
-            $cookie_time = time() + 300;
-
-            setcookie("vb_nama", $nama, $cookie_time, "/");
-            setcookie("vb_no_matrik", $no_matrik, $cookie_time, "/");
-            setcookie("vb_posisi", $posisi, $cookie_time, "/");
-            setcookie("vb_no_tel", $no_tel, $cookie_time, "/");
-
-            $stmt->close();
-            $conn->close();
-
-            header("Location: index.php?show=session");
-            exit();
-
-        } else {
-
-            $error_message = "Application failed: " . $stmt->error;
-
-        }
-
-        $stmt->close();
-
-    }
-
-    $conn->close();
-
-    ?>
-
-    <!DOCTYPE html>
-    <html lang="ms">
-
-    <head>
-        <meta charset="UTF-8">
-        <title>Ralat Permohonan</title>
-    </head>
-
-    <body>
-
-        <h2>Permohonan Gagal</h2>
-
-        <p>
-            <?= htmlspecialchars($error_message, ENT_QUOTES, 'UTF-8') ?>
-        </p>
-
-        <a href="index.php">Kembali ke Borang</a>
-
-    </body>
-
-    </html>
-
-    <?php
-
-} else {
+    $_SESSION['error'] = $error;
+    $_SESSION['lama'] = $data;
 
     header("Location: index.php");
     exit();
 
 }
 
-?>
+$conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
+
+if ($conn->connect_error) {
+
+    $_SESSION['error'] = array('db' => "Sambungan ke pangkalan data gagal.");
+    $_SESSION['lama'] = $data;
+
+    header("Location: index.php");
+    exit();
+
+}
+
+$conn->set_charset("utf8mb4");
+
+$id = null;
+
+$cari = $conn->prepare("SELECT id FROM permohonan_volleyball WHERE no_matrik = ? LIMIT 1");
+
+if ($cari) {
+    $cari->bind_param("s", $no_matrik);
+    $cari->execute();
+    $cari->bind_result($id);
+    $cari->fetch();
+    $cari->close();
+}
+
+if ($id !== null) {
+
+    $stmt = $conn->prepare(
+        "UPDATE permohonan_volleyball
+         SET nama = ?, posisi = ?, no_tel = ?
+         WHERE id = ?"
+    );
+
+    if ($stmt) {
+        $stmt->bind_param("sssi", $nama, $posisi, $no_tel, $id);
+    }
+
+} else {
+
+    $stmt = $conn->prepare(
+        "INSERT INTO permohonan_volleyball (nama, no_matrik, posisi, no_tel)
+         VALUES (?, ?, ?, ?)"
+    );
+
+    if ($stmt) {
+        $stmt->bind_param("ssss", $nama, $no_matrik, $posisi, $no_tel);
+    }
+
+}
+
+if ($stmt && $stmt->execute()) {
+
+    $stmt->close();
+    $conn->close();
+
+    $_SESSION['data_vb'] = $data;
+
+    $cookie_time = time() + 300;
+
+    setcookie("vb_nama", $nama, $cookie_time, "/");
+    setcookie("vb_no_matrik", $no_matrik, $cookie_time, "/");
+    setcookie("vb_posisi", $posisi, $cookie_time, "/");
+    setcookie("vb_no_tel", $no_tel, $cookie_time, "/");
+
+    header("Location: index.php?show=session");
+    exit();
+
+}
+
+error_log("Permohonan volleyball gagal: " . ($stmt ? $stmt->error : $conn->error));
+
+if ($stmt) {
+    $stmt->close();
+}
+$conn->close();
+
+$_SESSION['error'] = array('db' => "Permohonan gagal disimpan. Sila cuba lagi.");
+$_SESSION['lama'] = $data;
+
+header("Location: index.php");
+exit();

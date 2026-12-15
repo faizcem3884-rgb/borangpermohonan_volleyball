@@ -2,6 +2,9 @@
 
 session_start();
 
+// Handle MySQL errors manually (PHP 8.1+ throws exceptions by default)
+mysqli_report(MYSQLI_REPORT_OFF);
+
 $error = array();
 
 $data = array(
@@ -42,7 +45,11 @@ if ($show == "mysql") {
 
     $conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
 
-    if (!$conn->connect_error) {
+    if ($conn->connect_error) {
+
+        $error['db'] = "Sambungan ke pangkalan data gagal.";
+
+    } else {
 
         $conn->set_charset("utf8mb4");
 
@@ -62,18 +69,16 @@ if ($show == "mysql") {
 
 }
 
-// Previous input (after failed validation)
+// Previous input (after failed validation / failed save)
 if (isset($_SESSION['lama'])) {
     $data = $_SESSION['lama'];
     unset($_SESSION['lama']);
 }
 
-// Error messages
+// Error messages from proses.php
 if (isset($_SESSION['error'])) {
-    $error = $_SESSION['error'];
+    $error = array_merge($error, $_SESSION['error']);
     unset($_SESSION['error']);
 }
 
 require 'borang.view.php';
-
-?>
