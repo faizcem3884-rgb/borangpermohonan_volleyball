@@ -4,176 +4,188 @@
 <head>
 
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>Borang Permohonan Volleyball</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet">
 
 </head>
 
-<body class="bg-light py-4">
+<body class="bg-light">
 
-<div class="container" style="max-width: 700px;">
+<div class="container mt-5">
 
-    <div class="d-flex justify-content-end gap-2 mb-3">
+    <!-- Three Buttons -->
+    <div class="text-end mb-3">
 
-        <a href="index.php?show=session" class="btn btn-primary btn-sm">Session</a>
+        <a href="index.php?show=session"
+        class="btn btn-primary btn-sm">
+            Session
+        </a>
 
-        <a href="index.php?show=cookies" class="btn btn-success btn-sm">Cookies</a>
+        <a href="index.php?show=cookies"
+        class="btn btn-success btn-sm">
+            Cookies
+        </a>
 
-        <a href="index.php?show=mysql" class="btn btn-warning btn-sm">MySQL</a>
+        <a href="index.php?show=mysql"
+        class="btn btn-warning btn-sm">
+            MySQL
+        </a>
 
     </div>
 
-    <div class="card shadow-sm">
+    <div class="row justify-content-center">
 
-        <div class="card-header bg-primary text-white text-center py-3">
+        <div class="col-md-8">
 
-            <h3 class="h4 mb-0">Borang Permohonan Kelab / Pasukan Volleyball</h3>
+            <div class="card shadow">
 
-        </div>
+                <!-- Form Title -->
+                <div class="card-header bg-primary text-white text-center">
 
-        <div class="card-body p-4">
+                    <h3>Borang Permohonan Volleyball</h3>
 
-            <?php if (isset($error['db'])) { ?>
-
-                <div class="alert alert-danger" role="alert">
-                    <?= htmlspecialchars($error['db'], ENT_QUOTES, 'UTF-8') ?>
                 </div>
 
-            <?php } ?>
+                <div class="card-body">
 
-            <form action="proses.php" method="POST">
+                    <form action="proses.php" method="POST">
 
-                <h4 class="h5 mb-4">Butiran Permohonan Pemain</h4>
+                        <h5 class="mb-3">
+                            Butiran Pemain
+                        </h5>
 
-                <div class="mb-3">
+                        <!-- Nama Penuh Pemain -->
+                        <div class="mb-3">
 
-                    <label for="nama" class="form-label fw-bold">
-                        Nama Penuh Pemain
-                        <span class="text-danger">*</span>
-                    </label>
+                            <label class="form-label">
+                                Nama Penuh Pemain
+                                <span class="text-danger">*</span>
+                            </label>
 
-                    <input type="text"
-                    id="nama"
-                    name="nama"
-                    class="form-control <?= isset($error['nama']) ? 'is-invalid' : '' ?>"
-                    value="<?= htmlspecialchars($data['nama'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                    required>
+                            <input type="text"
+                            name="name"
+                            class="form-control"
+                            value="<?php echo htmlspecialchars($data['name']); ?>">
 
-                    <?php if (isset($error['nama'])) { ?>
-                        <div class="invalid-feedback">
-                            <?= htmlspecialchars($error['nama'], ENT_QUOTES, 'UTF-8') ?>
+                            <?php if (isset($error['name'])) { ?>
+
+                                <div class="text-danger small">
+                                    <?php echo $error['name']; ?>
+                                </div>
+
+                            <?php } ?>
+
                         </div>
-                    <?php } ?>
 
-                </div>
+                        <!-- No Matriks -->
+                        <div class="mb-3">
 
-                <div class="mb-3">
+                            <label class="form-label">
+                                No Matriks
+                                <span class="text-danger">*</span>
+                            </label>
 
-                    <label for="no_matrik" class="form-label fw-bold">
-                        No. Matrik
-                        <span class="text-danger">*</span>
-                    </label>
+                            <input type="text"
+                            name="matric_no"
+                            class="form-control"
+                            value="<?php echo htmlspecialchars($data['matric_no']); ?>">
 
-                    <input type="text"
-                    id="no_matrik"
-                    name="no_matrik"
-                    class="form-control <?= isset($error['no_matrik']) ? 'is-invalid' : '' ?>"
-                    placeholder="Contoh: 18DDT22F1001"
-                    value="<?= htmlspecialchars($data['no_matrik'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                    required>
+                            <?php if (isset($error['matric_no'])) { ?>
 
-                    <?php if (isset($error['no_matrik'])) { ?>
-                        <div class="invalid-feedback">
-                            <?= htmlspecialchars($error['no_matrik'], ENT_QUOTES, 'UTF-8') ?>
+                                <div class="text-danger small">
+                                    <?php echo $error['matric_no']; ?>
+                                </div>
+
+                            <?php } ?>
+
                         </div>
-                    <?php } ?>
 
-                </div>
+                        <!-- Posisi Pilihan -->
+                        <div class="mb-3">
 
-                <div class="mb-3">
+                            <label class="form-label">
+                                Posisi Pilihan
+                                <span class="text-danger">*</span>
+                            </label>
 
-                    <label for="posisi" class="form-label fw-bold">
-                        Posisi Pilihan
-                        <span class="text-danger">*</span>
-                    </label>
+                            <select name="position" class="form-select">
 
-                    <select id="posisi"
-                    name="posisi"
-                    class="form-select <?= isset($error['posisi']) ? 'is-invalid' : '' ?>"
-                    required>
+                                <option value="">-- Pilih Posisi --</option>
 
-                        <option value="">-- Sila Pilih Posisi --</option>
+                                <?php
+                                $positions = array(
+                                    "Spiker",
+                                    "Setter",
+                                    "Libero",
+                                    "Blocker Tengah",
+                                    "Opposite"
+                                );
 
-                        <option value="Setter"
-                        <?= (($data['posisi'] ?? '') == 'Setter') ? 'selected' : '' ?>>
-                            Setter
-                        </option>
+                                foreach ($positions as $pos) {
+                                    $selected = ($data['position'] == $pos) ? "selected" : "";
+                                    echo "<option value=\"" . htmlspecialchars($pos) . "\" $selected>"
+                                        . htmlspecialchars($pos) . "</option>";
+                                }
+                                ?>
 
-                        <option value="Outside Hitter (Spiker)"
-                        <?= (($data['posisi'] ?? '') == 'Outside Hitter (Spiker)') ? 'selected' : '' ?>>
-                            Outside Hitter (Spiker)
-                        </option>
+                            </select>
 
-                        <option value="Middle Blocker"
-                        <?= (($data['posisi'] ?? '') == 'Middle Blocker') ? 'selected' : '' ?>>
-                            Middle Blocker
-                        </option>
+                            <?php if (isset($error['position'])) { ?>
 
-                        <option value="Opposite Hitter"
-                        <?= (($data['posisi'] ?? '') == 'Opposite Hitter') ? 'selected' : '' ?>>
-                            Opposite Hitter
-                        </option>
+                                <div class="text-danger small">
+                                    <?php echo $error['position']; ?>
+                                </div>
 
-                        <option value="Libero"
-                        <?= (($data['posisi'] ?? '') == 'Libero') ? 'selected' : '' ?>>
-                            Libero
-                        </option>
+                            <?php } ?>
 
-                    </select>
-
-                    <?php if (isset($error['posisi'])) { ?>
-                        <div class="invalid-feedback">
-                            <?= htmlspecialchars($error['posisi'], ENT_QUOTES, 'UTF-8') ?>
                         </div>
-                    <?php } ?>
 
-                </div>
+                        <!-- No Telefon -->
+                        <div class="mb-3">
 
-                <div class="mb-4">
+                            <label class="form-label">
+                                No Telefon
+                                <span class="text-danger">*</span>
+                            </label>
 
-                    <label for="no_tel" class="form-label fw-bold">
-                        No. Telefon (WhatsApp)
-                        <span class="text-danger">*</span>
-                    </label>
+                            <input type="text"
+                            name="phone"
+                            class="form-control"
+                            maxlength="11"
+                            placeholder="cth: 0123456789"
+                            value="<?php echo htmlspecialchars($data['phone']); ?>">
 
-                    <input type="tel"
-                    id="no_tel"
-                    name="no_tel"
-                    class="form-control <?= isset($error['no_tel']) ? 'is-invalid' : '' ?>"
-                    placeholder="Contoh: 0123456789"
-                    value="<?= htmlspecialchars($data['no_tel'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
-                    required>
+                            <?php if (isset($error['phone'])) { ?>
 
-                    <?php if (isset($error['no_tel'])) { ?>
-                        <div class="invalid-feedback">
-                            <?= htmlspecialchars($error['no_tel'], ENT_QUOTES, 'UTF-8') ?>
+                                <div class="text-danger small">
+                                    <?php echo $error['phone']; ?>
+                                </div>
+
+                            <?php } ?>
+
                         </div>
-                    <?php } ?>
+
+                        <!-- Submit Button -->
+                        <div class="text-center">
+
+                            <button type="submit"
+                            name="submit"
+                            class="btn btn-primary">
+                                Submit
+                            </button>
+
+                        </div>
+
+                    </form>
 
                 </div>
 
-                <div class="text-center">
-
-                    <button type="submit" name="submit" class="btn btn-primary px-4">
-                        Hantar Permohonan
-                    </button>
-
-                </div>
-
-            </form>
+            </div>
 
         </div>
 

@@ -2,61 +2,69 @@
 
 session_start();
 
-mysqli_report(MYSQLI_REPORT_OFF);
-
+// Default Form Data
 $error = array();
 
 $data = array(
-    "nama" => "",
-    "no_matrik" => "",
-    "posisi" => "",
-    "no_tel" => ""
+    "name" => "",
+    "matric_no" => "",
+    "position" => "",
+    "phone" => ""
 );
 
+// Check Selected Button
 $show = isset($_GET['show']) ? $_GET['show'] : "";
 
+// SESSION
 if ($show == "session") {
 
-    if (isset($_SESSION['data_vb'])) {
-        $data = $_SESSION['data_vb'];
+    if (isset($_SESSION['form_data'])) {
+        $data = $_SESSION['form_data'];
     }
 
 }
 
+// COOKIES
 if ($show == "cookies") {
 
-    $cookie_names = array("nama", "no_matrik", "posisi", "no_tel");
+    $cookie_names = array(
+        "name",
+        "matric_no",
+        "position",
+        "phone"
+    );
 
     foreach ($cookie_names as $field) {
 
-        if (isset($_COOKIE["vb_" . $field])) {
-            $data[$field] = $_COOKIE["vb_" . $field];
+        if (isset($_COOKIE[$field])) {
+            $data[$field] = $_COOKIE[$field];
         }
 
     }
 
 }
 
+// MYSQL
 if ($show == "mysql") {
 
-    $conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
+    $conn = new mysqli(
+        "localhost",
+        "root",
+        "",
+        "volleyball_db"
+    );
 
-    if ($conn->connect_error) {
-
-        $error['db'] = "Sambungan ke pangkalan data gagal.";
-
-    } else {
-
-        $conn->set_charset("utf8mb4");
+    if (!$conn->connect_error) {
 
         $result = $conn->query(
-            "SELECT nama, no_matrik, posisi, no_tel
-             FROM permohonan_volleyball
-             ORDER BY id DESC LIMIT 1"
+            "SELECT name, matric_no, position, phone
+             FROM volleyball_application WHERE id = 1"
         );
 
         if ($result && $result->num_rows > 0) {
+
             $data = $result->fetch_assoc();
+
         }
 
         $conn->close();
@@ -65,14 +73,25 @@ if ($show == "mysql") {
 
 }
 
-if (isset($_SESSION['lama'])) {
-    $data = $_SESSION['lama'];
-    unset($_SESSION['lama']);
+// Previous Input
+if (isset($_SESSION['old_data'])) {
+
+    $data = $_SESSION['old_data'];
+
+    unset($_SESSION['old_data']);
+
 }
 
-if (isset($_SESSION['error'])) {
-    $error = array_merge($error, $_SESSION['error']);
-    unset($_SESSION['error']);
+// Error Message
+if (isset($_SESSION['errors'])) {
+
+    $error = $_SESSION['errors'];
+
+    unset($_SESSION['errors']);
+
 }
 
+// Load Interface
 require 'borang.view.php';
+
+?>
