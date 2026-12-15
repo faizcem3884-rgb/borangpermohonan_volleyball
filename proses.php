@@ -124,7 +124,7 @@ if (isset($_POST['submit'])) {
         $_SESSION['form_data'] = $data;
 
         // COOKIES (1 Minute)
-        $cookie_time = time() + 60;
+        $cookie_time = time() + 300;
 
         setcookie("name", $name, $cookie_time, "/");
         setcookie("matric_no", $matric_no, $cookie_time, "/");
