@@ -168,128 +168,44 @@
                     Butiran Permohonan Pemain
                 </h4>
 
-                <!-- Nama Pemain -->
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Nama Penuh Pemain
-                        <span class="required">*</span>
-                    </label>
-
-                    <input type="text"
-                    name="nama"
-                    class="form-control"
-                    value="<?= htmlspecialchars($data['nama'], ENT_QUOTES, 'UTF-8') ?>"
-                    required>
-
-                    <?php if (isset($error['nama'])) { ?>
-
-                        <div class="error">
-                            <?= htmlspecialchars($error['nama'], ENT_QUOTES, 'UTF-8') ?>
-                        </div>
-
-                    <?php } ?>
-
-                </div>
+                <!-- Nama -->
+                <input type="text" name="nama" class="form-control"
+                value="<?= htmlspecialchars($data['nama'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                required>
 
                 <!-- No. Matrik -->
-                <div class="form-group">
+                <input type="text" name="no_matrik" class="form-control"
+                placeholder="Contoh: 18DDT22F1001"
+                value="<?= htmlspecialchars($data['no_matrik'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                required>
 
-                    <label class="form-label">
-                        No. Matrik
-                        <span class="required">*</span>
-                    </label>
-
-                    <input type="text"
-                    name="no_matrik"
-                    class="form-control"
-                    placeholder="Contoh: 18DDT22F1001"
-                    value="<?= htmlspecialchars($data['no_matrik'], ENT_QUOTES, 'UTF-8') ?>"
-                    required>
-
-                    <?php if (isset($error['no_matrik'])) { ?>
-
-                        <div class="error">
-                            <?= htmlspecialchars($error['no_matrik'], ENT_QUOTES, 'UTF-8') ?>
-                        </div>
-
-                    <?php } ?>
-
-                </div>
-
-                <!-- Posisi Pilihan -->
-                <div class="form-group">
-
-                    <label class="form-label">
-                        Posisi Pilihan
-                        <span class="required">*</span>
-                    </label>
-
-                    <select name="posisi" class="form-control" required>
-
-                        <option value="">-- Sila Pilih Posisi --</option>
-
-                        <option value="Setter"
-                        <?= ($data['posisi'] == 'Setter') ? 'selected' : '' ?>>
-                            Setter
-                        </option>
-
-                        <option value="Outside Hitter (Spiker)"
-                        <?= ($data['posisi'] == 'Outside Hitter (Spiker)') ? 'selected' : '' ?>>
-                            Outside Hitter (Spiker)
-                        </option>
-
-                        <option value="Middle Blocker"
-                        <?= ($data['posisi'] == 'Middle Blocker') ? 'selected' : '' ?>>
-                            Middle Blocker
-                        </option>
-
-                        <option value="Opposite Hitter"
-                        <?= ($data['posisi'] == 'Opposite Hitter') ? 'selected' : '' ?>>
-                            Opposite Hitter
-                        </option>
-
-                        <option value="Libero"
-                        <?= ($data['posisi'] == 'Libero') ? 'selected' : '' ?>>
-                            Libero
-                        </option>
-
-                    </select>
-
-                    <?php if (isset($error['posisi'])) { ?>
-
-                        <div class="error">
-                            <?= htmlspecialchars($error['posisi'], ENT_QUOTES, 'UTF-8') ?>
-                        </div>
-
-                    <?php } ?>
-
-                </div>
+                <!-- Posisi: same pattern for all 5 options -->
+                <option value="Setter"
+                <?= (($data['posisi'] ?? '') == 'Setter') ? 'selected' : '' ?>>
+                    Setter
+                </option>
+                <option value="Outside Hitter (Spiker)"
+                <?= (($data['posisi'] ?? '') == 'Outside Hitter (Spiker)') ? 'selected' : '' ?>>
+                    Outside Hitter (Spiker)
+                </option>
+                <option value="Middle Blocker"
+                <?= (($data['posisi'] ?? '') == 'Middle Blocker') ? 'selected' : '' ?>>
+                    Middle Blocker
+                </option>
+                <option value="Opposite Hitter"
+                <?= (($data['posisi'] ?? '') == 'Opposite Hitter') ? 'selected' : '' ?>>
+                    Opposite Hitter
+                </option>
+                <option value="Libero"
+                <?= (($data['posisi'] ?? '') == 'Libero') ? 'selected' : '' ?>>
+                    Libero
+                </option>
 
                 <!-- No. Telefon -->
-                <div class="form-group">
-
-                    <label class="form-label">
-                        No. Telefon (WhatsApp)
-                        <span class="required">*</span>
-                    </label>
-
-                    <input type="tel"
-                    name="no_tel"
-                    class="form-control"
-                    placeholder="Contoh: 0123456789"
-                    value="<?= htmlspecialchars($data['no_tel'], ENT_QUOTES, 'UTF-8') ?>"
-                    required>
-
-                    <?php if (isset($error['no_tel'])) { ?>
-
-                        <div class="error">
-                            <?= htmlspecialchars($error['no_tel'], ENT_QUOTES, 'UTF-8') ?>
-                        </div>
-
-                    <?php } ?>
-
-                </div>
+                <input type="tel" name="no_tel" class="form-control"
+                placeholder="Contoh: 0123456789"
+                value="<?= htmlspecialchars($data['no_tel'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                required>
 
                 <!-- Submit Button -->
                 <div class="text-center">

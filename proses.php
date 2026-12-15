@@ -1,17 +1,14 @@
-
 <?php
 
 session_start();
 
 if (isset($_POST['submit'])) {
 
-    // Get Form Data
-    $nama = trim($_POST['nama'] ?? '');
+    $nama      = trim($_POST['nama'] ?? '');
     $no_matrik = trim($_POST['no_matrik'] ?? '');
-    $posisi = trim($_POST['posisi'] ?? '');
-    $no_tel = trim($_POST['no_tel'] ?? '');
+    $posisi    = trim($_POST['posisi'] ?? '');
+    $no_tel    = trim($_POST['no_tel'] ?? '');
 
-    // Store Form Data
     $data = array(
         "nama" => $nama,
         "no_matrik" => $no_matrik,
@@ -21,6 +18,14 @@ if (isset($_POST['submit'])) {
 
     // Validation
     $error = array();
+
+    $posisi_sah = array(
+        "Setter",
+        "Outside Hitter (Spiker)",
+        "Middle Blocker",
+        "Opposite Hitter",
+        "Libero"
+    );
 
     if ($nama == "") {
         $error['nama'] = "Sila isi nama penuh pemain.";
@@ -32,13 +37,14 @@ if (isset($_POST['submit'])) {
 
     if ($posisi == "") {
         $error['posisi'] = "Sila pilih posisi permainan.";
+    } elseif (!in_array($posisi, $posisi_sah, true)) {
+        $error['posisi'] = "Posisi tidak sah.";
     }
 
     if ($no_tel == "") {
         $error['no_tel'] = "Sila isi nombor telefon.";
     }
 
-    // If Validation Failed
     if (!empty($error)) {
 
         $_SESSION['error'] = $error;
@@ -50,12 +56,7 @@ if (isset($_POST['submit'])) {
     }
 
     // Connect to MySQL
-    $conn = new mysqli(
-        "localhost",
-        "root",
-        "",
-        "borangpermohonan_volleyball"
-    );
+    $conn = new mysqli("localhost", "root", "", "borangpermohonan_volleyball");
 
     if ($conn->connect_error) {
         die("Connection failed: " . $conn->connect_error);
@@ -63,7 +64,7 @@ if (isset($_POST['submit'])) {
 
     $conn->set_charset("utf8mb4");
 
-    // INSERT New Data (Always INSERT)
+    // Always INSERT
     $stmt = $conn->prepare(
         "INSERT INTO permohonan_volleyball
         (nama, no_matrik, posisi, no_tel)
@@ -76,23 +77,15 @@ if (isset($_POST['submit'])) {
 
     } else {
 
-        // Bind Data
-        $stmt->bind_param(
-            "ssss",
-            $nama,
-            $no_matrik,
-            $posisi,
-            $no_tel
-        );
+        $stmt->bind_param("ssss", $nama, $no_matrik, $posisi, $no_tel);
 
-        // Execute Query
         if ($stmt->execute()) {
 
-            // SESSION (Until Session Ends)
+            // SESSION (until session ends)
             $_SESSION['data_vb'] = $data;
 
             // COOKIES (1 HOUR)
-            $cookie_time = time() + 60;
+            $cookie_time = time() + 3600;
 
             setcookie("vb_nama", $nama, $cookie_time, "/");
             setcookie("vb_no_matrik", $no_matrik, $cookie_time, "/");
@@ -102,7 +95,6 @@ if (isset($_POST['submit'])) {
             $stmt->close();
             $conn->close();
 
-            // Return to index.php
             header("Location: index.php?show=session");
             exit();
 
@@ -118,7 +110,6 @@ if (isset($_POST['submit'])) {
 
     $conn->close();
 
-    // HTML Error Display
     ?>
 
     <!DOCTYPE html>
